@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.5
+
+- **Fix: installs and the Docker image broke with a new library release.** A fresh install pulled a version of a
+  telemetry library (opentelemetry-api 1.46.0) that FastAPI cannot use yet, so every request failed with an error.
+  That library is now held below 1.46. Nothing else changed; an already running 0.8.4 keeps working.
+
 ## 0.8.4
 
 - **A medical bill's amount due is your share.** When a bill shows the full charge with **Insurance paid** and
