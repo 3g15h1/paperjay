@@ -81,3 +81,76 @@ def parse_amount(s) -> float | None:
 
 def money(v: float) -> str:
     return f"${v:,.2f}"
+
+
+# ---- what the patient owes on a medical bill (0.8.4) ----
+
+_SHARE_AMOUNT_RE = re.compile(
+    r"[-−–]?\s*\(?\s*[-−–]?\s*\$\s?\d[\d,]*(?:\.\d{2})?\s*\)?"
+    r"|[-−–]?\s*\(?(?<![\d.,/])\d{1,3}(?:,?\d{3})*\.\d{2}(?![\d.])\)?")
+_INSURANCE_PAID_RE = re.compile(
+    r"\b(?:insurance|ins\.?|plan|payer)\s+(?:paid|payments?|pmts?)\b"
+    r"|\bpaid\s+by\s+(?:your\s+|the\s+)?(?:insurance|plan|insurer)\b", re.I)
+_ADJUSTMENT_RE = re.compile(r"\badjustments?\b|\bwrite[- ]?offs?\b", re.I)
+_PATIENT_OWES_RE = re.compile(
+    r"\bpatient\s+responsibility\b|\byou\s+owe\b|\bamount\s+due\b|\bbalance\s+due\b", re.I)
+
+
+def _share_amount(lines: list[str], i: int, after: int) -> float | None:
+    """The amount for the label ending at `after` on lines[i]: on the same line after the label,
+    or else a line of its own right below ("Insurance paid:" / "-$830.40")."""
+    m = _SHARE_AMOUNT_RE.search(lines[i], after)
+    if m is None and i + 1 < len(lines):
+        m = _SHARE_AMOUNT_RE.match(lines[i + 1].strip())
+    if m is None:
+        return None
+    digits = re.sub(r"[^\d.]", "", m.group(0))
+    try:
+        return abs(float(digits))
+    except ValueError:
+        return None
+
+
+def patient_share(text: str, total) -> float | None:
+    """The patient's share of a medical bill whose total is the gross charge: total minus the
+    labelled insurance payments and adjustments. None when the text lists none, when they don't
+    leave a share between 0 and the total, or when the text itself says the total is what is owed."""
+    if not text or total is None:
+        return None
+    try:
+        total = float(total)
+    except (TypeError, ValueError):
+        return None
+    if total <= 0:
+        return None
+    lines = [ln.strip() for ln in text.splitlines()]
+    lines = [ln for ln in lines if ln]
+    paid = adjusted = 0.0
+    found = False
+    for i, line in enumerate(lines):
+        owes = _PATIENT_OWES_RE.search(line)
+        if owes:
+            # "Amount due $4,200.00" says the total is owed; "the amount due reflects ..." says nothing
+            amt = _share_amount(lines, i, owes.end())
+            if amt is not None and abs(amt - total) < 0.005:
+                return None
+        adj = _ADJUSTMENT_RE.search(line)
+        ins = None if adj else _INSURANCE_PAID_RE.search(line)
+        label = adj or ins
+        if not label:
+            continue
+        amt = _share_amount(lines, i, label.end())
+        if amt is None:
+            continue
+        found = True
+        if adj:
+            adjusted += amt
+        else:
+            paid += amt
+    taken = paid + adjusted
+    if not found or taken <= 0:
+        return None
+    share = round(total - taken, 2)
+    if 0 < share < total:
+        return share
+    return None

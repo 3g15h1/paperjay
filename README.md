@@ -59,7 +59,8 @@ runs on your own hardware.
 - **Tracks warranties**: read from your receipts ("2-year limited warranty"), listed in the Library, and
   shown under Coming up before they end.
 - **Remembers dates**: bills coming due, policies expiring and warranties ending, on the start page, in your phone's calendar,
-  and as JSON for Home Assistant.
+  and as JSON for Home Assistant. On a medical bill that lists what insurance paid and the adjustments, the
+  amount due is your share, not the full charge.
 - **Gets out of your way**: one container, one data folder (SQLite, no Postgres or Redis), a plain-folder
   export you can open without PaperJay, an importer from Paperless-ngx, household accounts, an installable
   phone app, dark and light themes (one click to switch, or follow your device).

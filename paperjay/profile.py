@@ -84,10 +84,13 @@ def series_key(ids: list[dict], vendor: str = "", kind: str = "", correspondent_
     return None
 
 
-def merge(cards: dict, person: dict | None = None, correspondent_id=None, original_name: str = "") -> dict:
+def merge(cards: dict, person: dict | None = None, correspondent_id=None, original_name: str = "",
+          content: str | None = None) -> dict:
     """Merge the per-source cards ({'rules': card, 'ai': card, 'library': card}) into one profile.
     `person`: {field: value} a person has set — always wins. `original_name`: the uploaded file's name,
-    so a title that is only a file name ("Receipt48213377") never wins."""
+    so a title that is only a file name ("Receipt48213377") never wins. `content`: the document's
+    text, so a medical bill's total becomes the patient's share once insurance and adjustments are
+    taken off (0.8.4)."""
     from . import rules as rules_mod
     from .rules import looks_like_filename
     person = person or {}
@@ -171,6 +174,17 @@ def merge(cards: dict, person: dict | None = None, correspondent_id=None, origin
 
     for field in ("kind", "category", "vendor", "title", "summary", "total", "doc_date"):
         decide(field)
+
+    # a medical bill's total is often the gross charge, with the insurance payment and the
+    # adjustments listed below it: what is due is what is left (a person's own total stands)
+    if content and out["total"] is not None and out["src"].get("total") != "person":
+        from .textutil import patient_share
+        share = patient_share(content, out["total"])
+        if share is not None:
+            billed = out["total"]
+            out["total"] = share
+            note = f"billed {billed:,.2f} minus insurance paid and adjustments"
+            out["why"]["total"] = f"{out['why']['total']}; {note}" if out["why"].get("total") else note
 
     # dates and ids and people and topics accumulate across sources instead of competing
     seen = set()
@@ -406,7 +420,8 @@ def refile(con: sqlite3.Connection, doc_id: int, tag_rows: list[dict] | None = N
     cards = get_cards(con, doc_id)
     locked = lib.person_fields(doc_id)
     prof = merge(cards, person=_person_values(con, doc, locked),
-                 correspondent_id=doc["correspondent_id"], original_name=doc["original_name"])
+                 correspondent_id=doc["correspondent_id"], original_name=doc["original_name"],
+                 content=doc["content"])
     if tag_rows is None:
         done_tags = {t.lower() for t in settings_mod.get(con, "done_tags")}
         tag_rows = [t for t in lib.labels("tag") if t["name"].lower() not in done_tags]
@@ -499,7 +514,8 @@ def current_profiles(con: sqlite3.Connection) -> dict[int, dict]:
         full[doc_id] = doc
         locked = lib.person_fields(doc_id)
         merged = merge(cards_by_doc.get(doc_id, {}), person=_person_values(con, doc, locked),
-                       correspondent_id=row["correspondent_id"], original_name=doc["original_name"])
+                       correspondent_id=row["correspondent_id"], original_name=doc["original_name"],
+                       content=row["content"])
         if not merged["vendor"] and doc["correspondent"]:
             merged["vendor"] = doc["correspondent"]
             merged["src"]["vendor"] = "label"

@@ -126,7 +126,7 @@ def profile_for(con: sqlite3.Connection, doc_id: int):
     locked = lib.person_fields(doc_id)
     prof = profile_mod.merge(cards, person=profile_mod._person_values(con, doc, locked),
                              correspondent_id=doc["correspondent_id"],
-                             original_name=doc["original_name"])
+                             original_name=doc["original_name"], content=doc["content"])
     if not prof["vendor"] and doc["correspondent"]:
         prof["vendor"] = doc["correspondent"]
         prof["src"]["vendor"] = "label"

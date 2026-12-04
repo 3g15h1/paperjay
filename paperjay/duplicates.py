@@ -143,7 +143,7 @@ def _profile_of(con: sqlite3.Connection, doc_id: int) -> dict | None:
     cards = profile_mod.get_cards(con, doc_id)
     if not cards:
         return None
-    return profile_mod.merge(cards, correspondent_id=doc["correspondent_id"])
+    return profile_mod.merge(cards, correspondent_id=doc["correspondent_id"], content=doc["content"])
 
 
 def _meta_of(doc: dict, prof: dict) -> dict:

@@ -131,6 +131,14 @@ def for_document(con: sqlite3.Connection, doc_id: int, card: dict | None) -> lis
     """Every field with this document's value: {id, name, kind, value, source: person|filled|none}."""
     own = {r[0]: r[1] for r in con.execute("SELECT field_id, value FROM document_fields WHERE document_id = ?",
                                            (doc_id,))}
+    if card and card.get("total") is not None:
+        # the AI card's total is what the page bills; a medical bill's amount due is the
+        # patient's share after insurance and adjustments, as on the profile (0.8.4)
+        from .textutil import patient_share
+        row = con.execute("SELECT content FROM documents WHERE id = ?", (doc_id,)).fetchone()
+        share = patient_share(row["content"] if row else "", card["total"])
+        if share is not None:
+            card = {**card, "total": share}
     out = []
     for f in all_fields(con):
         if f["id"] in own:

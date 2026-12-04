@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.4
+
+- **A medical bill's amount due is your share.** When a bill shows the full charge with **Insurance paid** and
+  **Adjustments** listed below it, PaperJay now takes those off: Coming up, your calendar, Ask ("when is my lab
+  bill due?"), totals and amount fields show what you owe ($269.35), not what was billed ($4,200.00). If the
+  bill itself says the full charge is the amount due, that stands; an amount you typed into a field yourself
+  is never changed.
+
 ## 0.8.3
 
 - **Dark or light in one click.** A sun / moon button at the bottom of the sidebar, beside Sign out, switches
