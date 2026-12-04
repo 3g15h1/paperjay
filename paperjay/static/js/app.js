@@ -1,5 +1,5 @@
 // PaperJay's front end: plain ES modules, no build step. Each page is a module with show(view, params).
-import { route, render, refreshCounts, refreshAI, refreshUpdateNotice, loadMe, signOut, toast } from "./core.js";
+import { route, render, refreshCounts, refreshAI, refreshUpdateNotice, loadMe, signOut, toast, applyTheme } from "./core.js";
 import { initSearch } from "./search.js";
 
 route("/", () => import("./home.js"));
@@ -24,6 +24,7 @@ const bare = ["/login", "/setup"].includes(location.pathname);
 document.body.classList.toggle("bare", bare);   // sign-in and setup pages have no navigation
 if (!bare) await loadMe();
 document.getElementById("signout").onclick = signOut;
+applyTheme();   // the sidebar's dark/light button shows the right icon
 render();
 if (!bare) {
   initSearch();

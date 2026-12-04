@@ -56,7 +56,8 @@ def test_start_page_greets_by_first_name_with_the_date():
     assert "${greeting()}" in home and "Hi ${esc(first)}" in home
     assert 'weekday: "long", day: "numeric", month: "long"' in home
     assert "els.greet.hidden = true" in home
-    assert 'class="btn icon round mobile-only" href="/settings"' in home
+    # phone only: dark/light (0.8.3) and Settings, top right
+    assert '<div class="greet-acts mobile-only">${themeButton("round")}<a class="btn icon round" href="/settings"' in home
 
 
 def test_needs_review_walks_through_the_documents():

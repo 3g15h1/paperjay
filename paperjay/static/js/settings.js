@@ -1,6 +1,7 @@
 // Settings: a list of sections (/settings); each opens on its own page (/settings/<key>) with a back button.
 import { mailHTML, mailSetup } from "./mail.js";
-import { $, $$, api, esc, icon, ago, toast, refreshAI, refreshUpdateNotice, plural, me, confirmBox, promptBox, modal, closeModal, signOut, go } from "./core.js";
+import { $, $$, api, esc, icon, ago, toast, refreshAI, refreshUpdateNotice, plural, me, confirmBox, promptBox, modal, closeModal, signOut, go,
+  themeChoice, setTheme } from "./core.js";
 
 export const nav = "settings";
 
@@ -56,6 +57,14 @@ const GROUPS = [
   { title: "Connections and look", items: ["assistants", "appearance", "updates"] },
 ];
 const THEME_NAMES = { system: "Automatic", light: "Light", dark: "Dark" };
+// The Appearance choice and the overview's Appearance row follow the theme however it changes (the sidebar toggle too)
+function syncTheme() {
+  const choice = themeChoice();
+  $$("#theme [data-v]").forEach((b) => b.classList.toggle("on", b.dataset.v === choice));
+  const row = $('[data-val="appearance"]');
+  if (row) row.textContent = THEME_NAMES[choice];
+}
+document.addEventListener("pj-theme", syncTheme);
 
 function settingsRow(x) {
   const href = x.href || `/settings/${x.key}`;
@@ -96,7 +105,7 @@ function overview(view) {
 // The current choice on the right of each row; each one is filled in as its answer arrives.
 async function fillValues(view, admin) {
   const put = (key, text, cls = "") => { const el = $(`[data-val="${key}"]`, view); if (el && text) { el.textContent = text; el.className = "v " + cls; } };
-  put("appearance", THEME_NAMES[localStorage.getItem("pj-theme") || "system"]);
+  put("appearance", THEME_NAMES[themeChoice()]);
   const get = (path) => api(path, { quiet: true }).catch(() => null);
   get("/api/settings").then((s) => {
     if (!s) return;
@@ -121,7 +130,6 @@ export async function show(view, params) {
   const sec = params?.section || "";
   if (!sec) return overview(view);
   const [s, status] = await Promise.all([api("/api/settings"), sec === "ai" ? api("/api/ai/status", { quiet: true }).catch(() => null) : null]);
-  const theme = localStorage.getItem("pj-theme") || "system";
   const HTML = {
     account: () => `<div class="section"><div class="h"><h2>Your account</h2><span class="aside">${esc(me?.display_name || "")} · ${esc(ROLE_NAMES[me?.role] || "")}</span></div>
     <p class="sec-desc">Your password, two-step sign-in, and adding your reminders to your phone's calendar.</p>
@@ -503,13 +511,8 @@ export async function show(view, params) {
 
   // ---------- theme ----------
   if (sec === "appearance") {
-    const setTheme = (v) => {
-      localStorage.setItem("pj-theme", v);
-      if (v === "system") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = v;
-      els.theme.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
-    };
     els.theme.onclick = (e) => { const b = e.target.closest("[data-v]"); if (b) setTheme(b.dataset.v); };
-    setTheme(theme);
+    syncTheme();
   }
 
   // ---------- feedback ----------

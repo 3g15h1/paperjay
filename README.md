@@ -62,7 +62,7 @@ runs on your own hardware.
   and as JSON for Home Assistant.
 - **Gets out of your way**: one container, one data folder (SQLite, no Postgres or Redis), a plain-folder
   export you can open without PaperJay, an importer from Paperless-ngx, household accounts, an installable
-  phone app, dark and light themes.
+  phone app, dark and light themes (one click to switch, or follow your device).
 
 ## Install
 

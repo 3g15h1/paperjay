@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.3
+
+- **Dark or light in one click.** A sun / moon button at the bottom of the sidebar, beside Sign out, switches
+  between the dark and light look. On a phone it sits at the top right of Ask, next to Settings. It flips
+  whatever you see now, even when Settings → Appearance is on **Automatic**, and remembers your choice there.
+  Choose **Automatic** again to follow your phone or computer; the button keeps up when the device switches
+  by itself in the evening.
+- The browser's bar on a phone now matches the look you picked, not only the phone's own setting.
+
 ## 0.8.2
 
 Fixes from a last review of 0.7 and 0.8:

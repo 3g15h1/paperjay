@@ -117,6 +117,40 @@ export function toast(text, action) {
   toastTimer = setTimeout(() => el.remove(), action ? 6000 : 3500);
 }
 
+// ---------- theme: "system" | "dark" | "light" in localStorage pj-theme (index.html applies it before first paint) ----------
+const THEME_BG = { dark: "#0e0f12", light: "#f6f6f7" };   // --bg of each theme, for the browser's bar (theme-color)
+const lightMQ = typeof matchMedia === "function" ? matchMedia("(prefers-color-scheme: light)") : null;
+export function themeChoice() {
+  let t = null;
+  try { t = localStorage.getItem("pj-theme"); } catch {}
+  return t === "dark" || t === "light" ? t : "system";
+}
+// what is on screen now: "Automatic" shows whatever the phone or computer is set to
+export const effectiveTheme = (choice = themeChoice()) => (choice !== "system" ? choice : lightMQ?.matches ? "light" : "dark");
+// The toggle shows where a click takes you: a sun while dark, a moon while light
+const toggleFace = (next) => ({ icon: icon(next === "light" ? "sun" : "moon"), label: `Switch to ${next} theme` });
+export function themeButton(cls = "") {
+  const f = toggleFace(effectiveTheme() === "dark" ? "light" : "dark");
+  return `<button type="button" class="btn ghost icon theme-toggle ${cls}" data-theme-toggle aria-label="${f.label}" title="${f.label}">${f.icon}</button>`;
+}
+// Puts the choice on the page and brings every toggle button and the Settings page in step with it
+export function applyTheme() {
+  const choice = themeChoice(), root = document.documentElement;
+  if (choice === "system") delete root.dataset.theme; else root.dataset.theme = choice;
+  $$('meta[name="theme-color"]').forEach((m) => { m.content = THEME_BG[choice === "system" ? (m.media.includes("light") ? "light" : "dark") : choice]; });
+  const now = effectiveTheme(choice), f = toggleFace(now === "dark" ? "light" : "dark");
+  $$("[data-theme-toggle]").forEach((b) => { b.innerHTML = f.icon; b.setAttribute("aria-label", f.label); b.title = f.label; });
+  document.dispatchEvent(new CustomEvent("pj-theme", { detail: { choice, theme: now } }));
+}
+export function setTheme(choice) {
+  try { localStorage.setItem("pj-theme", choice); } catch {}
+  applyTheme();
+}
+export const toggleTheme = () => setTheme(effectiveTheme() === "dark" ? "light" : "dark");
+// one listener for every toggle button, including ones a page draws later
+document.addEventListener("click", (e) => { if (e.target.closest?.("[data-theme-toggle]")) toggleTheme(); });
+lightMQ?.addEventListener?.("change", () => applyTheme());   // "Automatic": follow the system as it changes
+
 // ---------- dialogs ----------
 export function closeModal() { $("#overlay").innerHTML = ""; }
 export function modal(html, { onMount } = {}) {

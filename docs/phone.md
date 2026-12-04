@@ -5,6 +5,10 @@
 Open PaperJay in Safari (iPhone) or Chrome (Android) and choose **Add to Home Screen** (Safari: the share
 button; Chrome: the menu). It opens full screen, like an app.
 
+**Dark or light:** the sun / moon button at the top right of Ask switches between them (on a computer it's at
+the bottom of the sidebar, beside Sign out). **More → Appearance** has **Automatic** too, which follows the
+phone's own setting.
+
 ## Scan documents with the camera
 
 **Add** (the round button in the middle of the bar; **Add documents** on a computer) **→ Scan with camera.** Point the phone at the page: PaperJay outlines the page while you aim,

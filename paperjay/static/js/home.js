@@ -1,6 +1,6 @@
 // Home: one box to find or ask (as you type it suggests companies, people, numbers and
 // documents from search.js; Enter asks), what's coming up, what needs attention, recent documents.
-import { $, $$, api, esc, icon, fmtDate, ago, money, plural, docCard, refreshCounts, me } from "./core.js";
+import { $, $$, api, esc, icon, fmtDate, ago, money, plural, docCard, refreshCounts, me, themeButton } from "./core.js";
 import { attach } from "./search.js";
 
 export const nav = "home";
@@ -13,7 +13,7 @@ function greeting() {
   const first = (me?.display_name || me?.username || "").trim().split(/\s+/)[0];
   const today = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
   return `<div class="greet" id="greet"><div><h1>${first ? `Hi ${esc(first)}` : "Hi there"}</h1><div class="date">${esc(today)}</div></div>
-    <a class="btn icon round mobile-only" href="/settings" aria-label="Settings" title="Settings">${icon("settings")}</a></div>`;
+    <div class="greet-acts mobile-only">${themeButton("round")}<a class="btn icon round" href="/settings" aria-label="Settings" title="Settings">${icon("settings")}</a></div></div>`;
 }
 
 export async function show(view, { query }) {
